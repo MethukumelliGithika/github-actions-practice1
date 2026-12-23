@@ -1,0 +1,43 @@
+name: Phase 5 - GitOps Update & Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: 'Release Version (Example: v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+# Pipeline repo lo file edit chesi commit cheyadaniki write permission kavali!
+permissions:
+  contents: write
+
+jobs:
+  gitops-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 1. GITOPS STEP: k8s/deployment.yaml lo image tag ni kotha SHA tho update chestundi
+      - name: Update Kubernetes Image Tag (GitOps)
+        run: |
+          sed -i "s|image: .*|image: githika18/python-calc-app:${{ github.sha }}|g" k8s/deployment.yaml
+          cat k8s/deployment.yaml
+
+      # 2. Updated Kubernetes file ni tirigi GitHub repo ki commit chestundi
+      - name: Commit Updated Manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add k8s/deployment.yaml
+          git commit -m "chore(gitops): update image tag to ${{ github.sha }}" || echo "No changes"
+          git push
+
+      # 3. RELEASE AUTOMATION: Automatic ga GitHub Release & Changelog create chestundi
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.version_tag }}
+          name: "Release ${{ github.event.inputs.version_tag }}"
+          generate_release_notes: true
