@@ -1,0 +1,26 @@
+name: Na First CI Pipeline
+
+# 1. TRIGGER: Eppudu run avvali? (Push chesinappudu & Manual button click chesinappudu)
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+# 2. JOBS: Em pani cheyali?
+jobs:
+  check-system-job:
+    # 3. RUNNER: Ekkada run avvali? (GitHub free ga iche Linux machine)
+    runs-on: ubuntu-latest
+
+    # 4. STEPS: Line by line commands
+    steps:
+      - name: Step 1 - Repo code ni server loki techuko
+        uses: actions/checkout@v4
+
+      - name: Step 2 - Welcome message print chey
+        run: echo "Hello! Na first GitHub Actions pipeline success ayyindi!"
+
+      - name: Step 3 - Linux OS & Python version check chey
+        run: |
+          uname -a
+          python3 --version
