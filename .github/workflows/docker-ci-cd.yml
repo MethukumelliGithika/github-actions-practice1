@@ -20,6 +20,9 @@ jobs:
   build-and-push:
     needs: test
     runs-on: ubuntu-latest
+    # Secret ni ikkada env variable ga map chestunnam (GitHub rule fix!)
+    env:
+      DOCKER_USER: ${{ secrets.DOCKERHUB_USERNAME }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -27,18 +30,18 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      # Docker Hub secret unte matrame login avtundi
+      # Ippudu env.DOCKER_USER ni safe ga if condition lo check cheyochu
       - name: Login to Docker Hub
-        if: ${{ secrets.DOCKERHUB_USERNAME != '' }}
+        if: env.DOCKER_USER != ''
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # Image build chestundi (Secret unte push chestundi, lekapothe local build chestundi)
+      # Image build chestundi
       - name: Build and Push Docker Image
         uses: docker/build-push-action@v6
         with:
           context: .
-          push: ${{ secrets.DOCKERHUB_USERNAME != '' }}
-          tags: ${{ secrets.DOCKERHUB_USERNAME || 'local' }}/python-calc-app:${{ github.sha }}
+          push: ${{ env.DOCKER_USER != '' }}
+          tags: ${{ env.DOCKER_USER || 'local' }}/python-calc-app:${{ github.sha }}
