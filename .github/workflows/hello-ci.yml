@@ -1,0 +1,22 @@
+name: Na First CI Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  check-system-job:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Step 1 - Repo code ni server loki techuko
+        uses: actions/checkout@v4
+
+      - name: Step 2 - Welcome message print chey
+        run: echo "Hello! Na first GitHub Actions pipeline success ayyindi!"
+
+      - name: Step 3 - Linux OS & Python version check chey
+        run: |
+          uname -a
+          python3 --version
