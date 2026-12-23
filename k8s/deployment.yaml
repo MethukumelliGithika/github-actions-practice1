@@ -8,4 +8,4 @@ spec:
     spec:
       containers:
         - name: calc-container
-          image: githika18/python-calc-app:36d5a11609d8a84706532c0459da9377ed17eecd
+          image: githika18/python-calc-app:ffc7228beb50326fb8b964f325e17cc5b8054404
